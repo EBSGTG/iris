@@ -1,0 +1,12 @@
+services:
+  iris:
+    image: intersystemsdc/iris-community
+    container_name: iris-lab
+    ports:
+      - "52773:52773"
+      - "1972:1972"
+    volumes:
+      - ./src:/opt/irisbuild/src
+      - ./data:/opt/irisbuild/data
+    stdin_open: true
+    tty: true
