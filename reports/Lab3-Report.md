@@ -33,91 +33,194 @@ Design and implement a comprehensive object-oriented class system using InterSys
 
 ### **Class Hierarchy**
 
+```mermaid
+classDiagram
+    class Person {
+        <<abstract>>
+        +String Name*
+        +Date BirthDate
+        +String Email*
+        +String Phone
+        +GetAge() Integer
+        +GetFullName() String
+    }
+    
+    class Student {
+        +String StudentID*
+        +Float GPA
+        +Integer Credits
+        +BinaryStream Photo
+        +CharacterStream Bio
+        +Department Department
+        +Enroll(Course, String) Boolean
+        +CalculateGPA() Float
+        +GetGradePoints(String) Float
+        +GetFullName() String
+    }
+    
+    class Professor {
+        +String ProfessorID*
+        +Decimal Salary
+        +String Specialization
+        +Department Department
+        +Teach(Course) Boolean
+        +GetCourseCount() Integer
+        +GetFullName() String
+    }
+    
+    class Staff {
+        +String StaffID*
+        +String Position
+        +Date HireDate
+        +CharacterStream Resume
+        +Department Department
+        +Work() Boolean
+        +GetYearsOfService() Integer
+        +GetFullName() String
+    }
+    
+    class Department {
+        +String DepartmentID*+
+        +String Name*+
+        +Decimal Budget+
+        +Integer FoundedYear
+        +String Description
+        +BinaryStream Logo
+        +CalculateBudget() Decimal
+        +GetEmployeeCount() Integer
+    }
+    
+    class Course {
+        +String CourseID*+
+        +String Title*+
+        +Integer Credits+
+        +String Description
+        +CharacterStream Syllabus
+        +List~String~ Prerequisites
+        +Array~String~ Tags
+        +Department Department
+        +Professor Professor
+        +AddPrerequisite(String) Boolean
+        +GetEnrollmentCount() Integer
+        +AddTag(String) Boolean
+        +GetPrerequisitesString() String
+    }
+    
+    class Enrollment {
+        +String EnrollmentID*
+        +String Semester
+        +String Grade
+        +Date EnrollmentDate
+        +String Status
+        +Student Student
+        +Course Course
+        +CalculateGPAPoints() Float
+        +IsPassed() Boolean
+        +GetEnrollmentSummary() String
+    }
+    
+    %% Inheritance relationships
+    Person <|-- Student : extends
+    Person <|-- Professor : extends
+    Person <|-- Staff : extends
+    
+    %% References (Many-to-One)
+    Student --> Department : belongs to
+    Professor --> Department : belongs to
+    Staff --> Department : belongs to
+    Course --> Department : belongs to
+    Course --> Professor : taught by
+    Enrollment --> Student : enrolled by
+    Enrollment --> Course : enrolled in
+    
+    %% Constraints annotations
+    note for Department "Required: DepartmentID, Name\nUnique: DepartmentID\nConstraints: Name(3-50 chars)\nBudget(0-1,000,000)"
+    note for Course "Required: CourseID, Title\nUnique: CourseID\nConstraints: Title(5-100 chars)\nCredits(1-6)"
+    note for Student "Required: StudentID\nUnique: StudentID"
+    note for Professor "Required: ProfessorID\nUnique: ProfessorID"
+    note for Staff "Required: StaffID\nUnique: StaffID"
+    note for Enrollment "Required: EnrollmentID\nUnique: EnrollmentID"
 ```
-                    ┌─────────────────────────────────┐
-                    │         Person                  │ (Abstract)
-                    │                                 │
-                    │ - Name: String [Required]       │
-                    │ - BirthDate: Date               │
-                    │ - Email: String [Required]      │
-                    │ - Phone: String                 │
-                    │                                 │
-                    │ + GetAge(): Integer             │
-                    │ + GetFullName(): String         │
-                    └─────────────────────────────────┘
-                                    │
-                                    │ (Inheritance)
-                                    │
-                    ┌───────────────┼───────────────┐
-                    │               │               │
-                    ▼               ▼               ▼
-        ┌─────────────────┐ ┌─────────────────┐ ┌─────────────────┐
-        │     Student     │ │    Professor    │ │    Staff        │
-        │                 │ │                 │ │                 │
-        │ - StudentID:    │ │ - ProfessorID:  │ │ - StaffID:      │
-        │   String        │ │   String        │ │   String        │
-        │ - GPA: Float    │ │ - Salary:       │ │ - Position:     │
-        │ - Credits:      │ │   Decimal       │ │   String        │
-        │   Integer       │ │ - Specialization│ │ - HireDate:     │
-        │ - Photo:        │ │   : String      │ │   Date          │
-        │   BinaryStream  │ │                 │ │ - Resume:       │
-        │ - Bio:          │ │                 │ │   CharacterStream│
-        │   CharacterStream│                 │ │                 │
-        │                 │                 │ │                 │
-        │ + Enroll():     │ │ + Teach():      │ │ + Work():       │
-        │   Boolean       │ │   Boolean       │ │   Boolean       │
-        └─────────────────┘ └─────────────────┘ └─────────────────┘
-                    │               │               │
-                    │               │               │
-                    │               │               │
-                    ▼               ▼               ▼
-        ┌─────────────────────────────────────────────────────────┐
-        │                  Department                             │
-        │                                                         │
-        │ - DepartmentID: String [Required, Unique]               │
-        │ - Name: String [Required, MinLen:3, MaxLen:50]          │
-        │ - Budget: Decimal [MinVal:0, MaxVal:1000000]           │
-        │ - FoundedYear: Integer                                  │
-        │ - Description: String                                   │
-        │ - Logo: BinaryStream                                    │
-        │                                                         │
-        │ + CalculateBudget(): Decimal                           │
-        │ + GetEmployeeCount(): Integer                          │
-        └─────────────────────────────────────────────────────────┘
-                    │
-                    │ (One-Many)
-                    │
-                    ▼
-        ┌─────────────────────────────────────────────────────────┐
-        │                    Course                               │
-        │                                                         │
-        │ - CourseID: String [Required, Unique]                   │
-        │ - Title: String [Required, MinLen:5, MaxLen:100]       │
-        │ - Credits: Integer [MinVal:1, MaxVal:6]                │
-        │ - Description: String                                   │
-        │ - Syllabus: CharacterStream                             │
-        │ - Prerequisites: List<String>                           │
-        │ - Tags: Array<String>                                   │
-        │                                                         │
-        │ + AddPrerequisite(): Boolean                           │
-        │ + GetEnrollmentCount(): Integer                        │
-        └─────────────────────────────────────────────────────────┘
-                    │
-                    │ (One-Many)
-                    │
-                    ▼
-        ┌─────────────────────────────────────────────────────────┐
-        │                Enrollment                               │
-        │                                                         │
-        │ - EnrollmentID: String                                  │
-        │ - Semester: String                                      │
-        │ - Grade: String                                         │
-        │ - EnrollmentDate: Date                                  │
-        │ - Status: String                                        │
-        │                                                         │
-        │ + CalculateGPA(): Float                                │
-        │ + IsPassed(): Boolean                                  │
-        └─────────────────────────────────────────────────────────┘
+
+**Legend:**
+- `*` = Required property
+- `+` = Unique property
+- `~String~` = Collection of Strings
+- `<<abstract>>` = Abstract class
+- Solid lines = Inheritance
+- Dotted lines = References/Relationships
+
+### **Relationship Diagram**
+
+```mermaid
+erDiagram
+    Person ||--o{ Student : "inherits from"
+    Person ||--o{ Professor : "inherits from"
+    Person ||--o{ Staff : "inherits from"
+    
+    Department ||--o{ Student : "employs"
+    Department ||--o{ Professor : "employs"
+    Department ||--o{ Staff : "employs"
+    Department ||--o{ Course : "offers"
+    
+    Professor ||--o{ Course : "teaches"
+    Student ||--o{ Enrollment : "enrolls"
+    Course ||--o{ Enrollment : "has"
+    
+    Person {
+        string Name "Required"
+        date BirthDate
+        string Email "Required"
+        string Phone
+    }
+    
+    Student {
+        string StudentID "Required, Unique"
+        float GPA
+        int Credits
+        binary Photo
+        text Bio
+    }
+    
+    Professor {
+        string ProfessorID "Required, Unique"
+        decimal Salary
+        string Specialization
+    }
+    
+    Staff {
+        string StaffID "Required, Unique"
+        string Position
+        date HireDate
+        text Resume
+    }
+    
+    Department {
+        string DepartmentID "Required, Unique"
+        string Name "Required, 3-50 chars"
+        decimal Budget "0-1,000,000"
+        int FoundedYear
+        string Description
+        binary Logo
+    }
+    
+    Course {
+        string CourseID "Required, Unique"
+        string Title "Required, 5-100 chars"
+        int Credits "1-6"
+        string Description
+        text Syllabus
+        list Prerequisites
+        array Tags
+    }
+    
+    Enrollment {
+        string EnrollmentID "Required, Unique"
+        string Semester
+        string Grade
+        date EnrollmentDate
+        string Status
+    }
 ```
 
 ---
