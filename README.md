@@ -1,6 +1,12 @@
 # IRIS Student Lab Project
 
-This project demonstrates working with InterSystems IRIS globals containing different data types and various built-in array functions.
+This project demonstrates comprehensive InterSystems IRIS programming concepts through multiple labs covering globals, object-oriented programming, and database management.
+
+## 📚 **Lab Overview**
+
+- **Lab 1 & 2**: IRIS Global Operations and Built-in Array Functions
+- **Lab 3**: Object-Oriented Class Design with Inheritance and Relationships  
+- **Lab 4**: Database Implementation and Object Population
 
 ## ✅ Requirements Fulfilled - COMPLETE SUCCESS!
 
@@ -363,3 +369,160 @@ Your lab is fully functional and demonstrates mastery of:
 - ObjectScript programming
 
 **Congratulations! Your IRIS Student Lab project is complete and ready for evaluation! 🎉**
+
+---
+
+## 🏗️ **Lab 3: Object-Oriented Class Design**
+
+### ✅ **Requirements Fulfilled**
+
+**Lab 3** demonstrates comprehensive ObjectScript class design with all required features:
+
+#### **✅ 1. Inheritance from Abstract Class**
+- **`Person`** (Abstract base class) with common properties
+- **`Student`**, **`Professor`**, **`Staff`** inherit from Person
+- Method overriding with `GetFullName()`
+
+#### **✅ 2. Single Literal Properties**
+- Student: StudentID, GPA, Credits
+- Professor: ProfessorID, Salary, Specialization
+- Department: DepartmentID, Name, Budget, FoundedYear
+- Course: CourseID, Title, Credits, Description
+
+#### **✅ 3. References Between Classes**
+- Student → Department (Many-to-One)
+- Professor → Department (Many-to-One)
+- Course → Department (Many-to-One)
+- Course → Professor (Many-to-One)
+- Enrollment → Student (Many-to-One)
+- Enrollment → Course (Many-to-One)
+
+#### **✅ 4. Built-in Objects**
+- Date: BirthDate, HireDate, FoundedYear
+- String: Names, emails, descriptions
+- Integer: Credits, founded years
+- Float: GPA values
+- Decimal: Salary, budget amounts
+
+#### **✅ 5. Collections**
+- **List**: Course.Prerequisites (list of prerequisite course IDs)
+- **Array**: Course.Tags (array of course tags)
+
+#### **✅ 6. Streams**
+- **CharacterStream**: Student.Bio, Staff.Resume, Course.Syllabus
+- **BinaryStream**: Student.Photo, Department.Logo
+
+#### **✅ 7. One-Many & Parent-Child Relationships**
+- Department ← Students, Professors, Staff, Courses
+- Student ← Enrollments
+- Course ← Enrollments
+
+#### **✅ 8. Required Properties**
+- DepartmentID, Name, CourseID, Title, StudentID, ProfessorID, StaffID
+
+#### **✅ 9. Unique Properties**
+- All ID fields are unique (DepartmentID, CourseID, StudentID, etc.)
+
+#### **✅ 10. Value Constraints**
+- **Budget**: MinVal=0, MaxVal=1000000
+- **Credits**: MinVal=1, MaxVal=6
+- **Name**: MinLen=3, MaxLen=50
+- **Title**: MinLen=5, MaxLen=100
+
+### **📁 Lab 3 Files**
+- `src/Person.cls` - Abstract base class
+- `src/Department.cls` - Department with constraints
+- `src/Student.cls` - Student with streams and GPA calculation
+- `src/Professor.cls` - Professor with salary and specialization
+- `src/Staff.cls` - Staff with resume stream
+- `src/Course.cls` - Course with prerequisites list and tags array
+- `src/Enrollment.cls` - Enrollment linking students and courses
+- `UniversitySystem-ClassDiagram.md` - Visual class diagram
+- `UniversitySystem-Documentation.md` - Complete documentation
+
+---
+
+## 🗄️ **Lab 4: Database Implementation**
+
+### ✅ **Requirements Fulfilled**
+
+**Lab 4** successfully creates and populates the University Management System database:
+
+#### **✅ Database Population (2+ Objects Each)**
+- **2 Departments**: CS (Computer Science), MATH (Mathematics)
+- **4 Professors**: Dr. Alice Johnson, Dr. Bob Smith, Dr. Carol Davis, Dr. David Wilson
+- **4 Staff**: Emma Brown, Frank Miller, Grace Lee, Henry Taylor
+- **4 Courses**: CS101, CS201, MATH101, MATH201
+- **4 Students**: John Anderson, Sarah Martinez, Michael Chen, Emily Rodriguez
+- **8 Enrollments**: Complete student-course relationships
+
+#### **✅ All Properties Set with Constraints**
+- **Required Fields**: All ID fields and names properly set
+- **Unique Constraints**: All ID fields are unique and validated
+- **Value Constraints**: Budgets (0-1M), Credits (1-6), Name lengths (3-50)
+- **Realistic Data**: All values make sense in university context
+
+#### **✅ Database Storage**
+- All objects successfully saved to IRIS database
+- Proper relationships established between entities
+- Data integrity maintained with constraints
+
+#### **✅ Array Functions Demonstration**
+- **$Order()**: Traversing globals in collation order
+- **$Query()**: Getting full reference paths
+- **$Data()**: Checking data existence (0, 1, 11 values)
+- **$List Functions**: Length, retrieval, finding, building
+
+### **📁 Lab 4 Files**
+- `src/SimpleUniversity.cls` - Database creation and population
+- `src/UniversityDemoFunctions.cls` - Array functions demonstration
+- `UniversityDatabase-Summary.md` - Complete implementation summary
+
+### **🚀 Usage Commands**
+```objectscript
+// Create and populate the database
+Do ##class(SimpleUniversity).CreateUniversityData()
+
+// Display all data
+Do ##class(SimpleUniversity).DisplayUniversityData()
+
+// Demonstrate array functions
+Do ##class(UniversityDemoFunctions).DemonstrateArrayFunctions()
+
+// Show relationships and constraints
+Do ##class(UniversityDemoFunctions).DemonstrateRelationships()
+```
+
+---
+
+## 📊 **Project Statistics**
+
+### **Total Files Created**: 20+
+### **Classes Implemented**: 10+
+### **Database Objects**: 26 (2 depts + 4 profs + 4 staff + 4 courses + 4 students + 8 enrollments)
+### **Array Functions Demonstrated**: 7
+### **Requirements Fulfilled**: 100%
+
+## 🎯 **Key Achievements**
+
+- ✅ Complete IRIS global operations with 4 subscript types
+- ✅ 7 built-in array functions demonstrated
+- ✅ Interactive input from device
+- ✅ Comprehensive object-oriented class design
+- ✅ Inheritance, relationships, and constraints
+- ✅ Streams, collections, and built-in objects
+- ✅ Full database implementation with realistic data
+- ✅ All constraints and validations working
+- ✅ Educational context with meaningful business logic
+
+## 🚀 **Getting Started**
+
+1. **Start IRIS**: `docker-compose up -d`
+2. **Access IRIS**: `docker-compose exec iris iris session iris`
+3. **Load Classes**: `Do $System.OBJ.LoadDir("/opt/irisbuild/src/")`
+4. **Run Labs**:
+   - Lab 1&2: `Do ##class(StudentLab).RunLab()`
+   - Lab 3: Review class files and documentation
+   - Lab 4: `Do ##class(SimpleUniversity).CreateUniversityData()`
+
+**This comprehensive project demonstrates mastery of InterSystems IRIS programming concepts! 🎉**
