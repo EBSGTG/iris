@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Department Management</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            border-bottom: 2px solid #4CAF50;
+            padding-bottom: 10px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background-color: #4CAF50;
+            color: white;
+        }
+        tr:hover {
+            background-color: #f5f5f5;
+        }
+        .btn {
+            padding: 8px 16px;
+            margin: 4px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .btn-create {
+            background-color: #4CAF50;
+            color: white;
+        }
+        .btn-edit {
+            background-color: #2196F3;
+            color: white;
+        }
+        .btn-delete {
+            background-color: #f44336;
+            color: white;
+        }
+        .btn:hover {
+            opacity: 0.8;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+        .modal-content {
+            background-color: white;
+            margin: 15% auto;
+            padding: 20px;
+            border-radius: 8px;
+            width: 400px;
+        }
+        .form-group {
+            margin: 15px 0;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input, select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        .btn-group {
+            text-align: right;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Department Management</h1>
+        <button class="btn btn-create" onclick="showCreateModal()">Create New Department</button>
+        
+        <table id="departmentTable">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Head</th>
+                    <th>Faculty</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="departmentTableBody">
+<script language="Cache" runat="server">
+// Server-side code using SQL query (namespace-aware)
+Set statement = ##class(%SQL.Statement).%New()
+Set sc = statement.%Prepare("SELECT %ID, Name, Head->Name As HeadName, Faculty->Name As FacultyName FROM University.Department ORDER BY Name")
+
+If $$$ISOK(sc) {
+    Set result = statement.%Execute()
+    While result.%Next() {
+        Set deptId = result.%Get("ID")
+        Set deptName = result.%Get("Name")
+        Set headName = result.%Get("HeadName")
+        Set facultyName = result.%Get("FacultyName")
+        
+        Write "<tr>", !
+        Write "<td>", deptId, "</td>", !
+        Write "<td>", $ZCVT(deptName, "O", "HTML"), "</td>", !
+        Write "<td>", $ZCVT($Get(headName, ""), "O", "HTML"), "</td>", !
+        Write "<td>", $ZCVT($Get(facultyName, ""), "O", "HTML"), "</td>", !
+        Write "<td>", !
+        Write "<button class=""btn btn-edit"" onclick=""showEditModal('", deptId, "')"">Edit</button>", !
+        Write "<button class=""btn btn-delete"" onclick=""deleteDepartment('", deptId, "')"">Delete</button>", !
+        Write "</td>", !
+        Write "</tr>", !
+    }
+}
+</script>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Create/Edit Modal -->
+    <div id="departmentModal" class="modal">
+        <div class="modal-content">
+            <h2 id="modalTitle">Create Department</h2>
+            <form id="departmentForm">
+                <input type="hidden" id="departmentId">
+                <div class="form-group">
+                    <label for="departmentName">Name:</label>
+                    <input type="text" id="departmentName" required>
+                </div>
+                <div class="form-group">
+                    <label for="headId">Head (Professor ID):</label>
+                    <input type="text" id="headId">
+                </div>
+                <div class="form-group">
+                    <label for="facultyId">Faculty ID:</label>
+                    <input type="text" id="facultyId">
+                </div>
+                <div class="btn-group">
+                    <button type="button" class="btn btn-create" onclick="saveDepartment()">Save</button>
+                    <button type="button" class="btn" onclick="closeModal()" style="background-color: #ccc;">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Show create modal
+        function showCreateModal() {
+            document.getElementById('modalTitle').textContent = 'Create Department';
+            document.getElementById('departmentId').value = '';
+            document.getElementById('departmentName').value = '';
+            document.getElementById('headId').value = '';
+            document.getElementById('facultyId').value = '';
+            document.getElementById('departmentModal').style.display = 'block';
+        }
+
+        // Show edit modal
+        function showEditModal(id) {
+            document.getElementById('modalTitle').textContent = 'Edit Department';
+            document.getElementById('departmentId').value = id;
+            
+            // Load department data using REST service
+            fetch('/csp/rest/department/' + id)
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('departmentName').value = data.Name || '';
+                    document.getElementById('headId').value = data.HeadID || '';
+                    document.getElementById('facultyId').value = data.FacultyID || '';
+                    document.getElementById('departmentModal').style.display = 'block';
+                })
+                .catch(error => {
+                    console.error('Error loading department:', error);
+                    alert('Error loading department data');
+                });
+        }
+
+        // Close modal
+        function closeModal() {
+            document.getElementById('departmentModal').style.display = 'none';
+        }
+
+        // Save department (create or update) using REST service
+        function saveDepartment() {
+            var id = document.getElementById('departmentId').value;
+            var data = {
+                Name: document.getElementById('departmentName').value,
+                HeadID: document.getElementById('headId').value,
+                FacultyID: document.getElementById('facultyId').value
+            };
+
+            var url = '/csp/rest/department';
+            var method = 'POST';
+            
+            if (id) {
+                url += '/' + id;
+                method = 'PUT';
+            }
+
+            fetch(url, {
+                method: method,
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(result => {
+                alert(result.message || 'Department saved successfully');
+                closeModal();
+                location.reload(); // Reload page to show updated data
+            })
+            .catch(error => {
+                console.error('Error saving department:', error);
+                alert('Error saving department');
+            });
+        }
+
+        // Delete department using REST service
+        function deleteDepartment(id) {
+            if (!confirm('Are you sure you want to delete this department?')) {
+                return;
+            }
+
+            fetch('/csp/rest/department/' + id, {
+                method: 'DELETE'
+            })
+            .then(response => response.json())
+            .then(result => {
+                alert(result.message || 'Department deleted successfully');
+                location.reload(); // Reload page to show updated data
+            })
+            .catch(error => {
+                console.error('Error deleting department:', error);
+                alert('Error deleting department');
+            });
+        }
+    </script>
+
+</body>
+</html>

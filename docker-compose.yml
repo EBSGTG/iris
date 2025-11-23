@@ -8,5 +8,6 @@ services:
     volumes:
       - ./src:/opt/irisbuild/src
       - ./data:/opt/irisbuild/data
+      - ./csp:/opt/irisbuild/csp
     stdin_open: true
     tty: true
