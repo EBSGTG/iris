@@ -1,48 +1,38 @@
-/// Professor class extending Person
-Class Professor Extends Person
+Class University.Professor Extends University.Person
 {
-    /// Professor ID
-    Property ProfessorID As %String [ Required ];
 
-    /// Professor's salary
-    Property Salary As %Decimal;
+Property AcademicTitle As %String;
 
-    /// Professor's specialization area
-    Property Specialization As %String;
+Property Bio As %String;
 
-    /// Reference to department (many-to-one relationship)
-    Property Department As Department;
+Property Courses As list Of University.Course;
 
-    /// Relationship to courses taught (one-to-many)
-    Relationship Courses As Course [ Cardinality = many, Inverse = Professor ];
+Storage Default
+{
+<Data name="ProfessorDefaultData">
+<Subscript>"Professor"</Subscript>
+<Value name="1">
+<Value>AcademicTitle</Value>
+</Value>
+<Value name="2">
+<Value>Bio</Value>
+</Value>
+<Value name="3">
+<Value>Faculty</Value>
+</Value>
+<Value name="4">
+<Value>Courses</Value>
+</Value>
+<Value name="5">
+<Value>Department</Value>
+</Value>
+</Data>
+<DefaultData>ProfessorDefaultData</DefaultData>
+<Type>%Storage.Persistent</Type>
+}
 
-    /// Teach a course
-    Method Teach(course As Course) As %Boolean
-    {
-        Set course.Professor = $This
-        Set sc = course.%Save()
-        If $$$ISOK(sc) {
-            Return 1
-        } Else {
-            Return 0
-        }
-    }
+Relationship Department As University.Department [ Cardinality = one, Inverse = Professors ];
 
-    /// Get total number of courses taught
-    Method GetCourseCount() As %Integer
-    {
-        Return ..Courses.Count()
-    }
+Index DepartmentIndex On Department;
 
-    /// Override GetFullName to include Professor title
-    Method GetFullName() As %String
-    {
-        Return "Prof. " _ ..Name _ " (ID: " _ ..ProfessorID _ ")"
-    }
-
-    /// Index for ProfessorID
-    Index ProfessorIDIndex On ProfessorID [ Unique ];
-
-    /// Index for Department
-    Index DepartmentIndex On Department;
 }

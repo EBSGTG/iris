@@ -1,88 +1,46 @@
-/// Course class representing university courses
-Class Course Extends %Persistent
+Class University.Course Extends %Persistent
 {
-    /// Course ID - required and unique
-    Property CourseID As %String [ Required, Unique ];
 
-    /// Course title with length constraints
-    Property Title As %String(MINLEN = 5, MAXLEN = 100) [ Required ];
+Property Title As %String;
 
-    /// Number of credits with value constraints
-    Property Credits As %Integer(MINVAL = 1, MAXVAL = 6);
+Property Professor As University.Professor;
 
-    /// Course description
-    Property Description As %String;
+Property Participants As list Of University.Student;
 
-    /// Course syllabus as character stream
-    Property Syllabus As %Stream.GlobalCharacter;
+Property Credits As %Integer;
 
-    /// Prerequisites as list of strings
-    Property Prerequisites As %List;
+Property FullTitle As %String [ Calculated ];
 
-    /// Course tags as array of strings
-    Property Tags As array Of %String;
+Method FullTitleGet() As %String
+{
+        Return ..Title _ " by " _ $Select(..Professor '= "": ..Professor.Name, 1: "Unknown Professor")
+}
 
-    /// Reference to department (many-to-one relationship)
-    Property Department As Department;
+Storage Default
+{
+<Data name="CourseDefaultData">
+<Value name="1">
+<Value>%%CLASSNAME</Value>
+</Value>
+<Value name="2">
+<Value>Title</Value>
+</Value>
+<Value name="3">
+<Value>Professor</Value>
+</Value>
+<Value name="4">
+<Value>Participants</Value>
+</Value>
+<Value name="5">
+<Value>Credits</Value>
+</Value>
+</Data>
+<DataLocation>^University.CourseD</DataLocation>
+<DefaultData>CourseDefaultData</DefaultData>
+<IdLocation>^University.CourseD</IdLocation>
+<IndexLocation>^University.CourseI</IndexLocation>
+<StreamLocation>^University.CourseS</StreamLocation>
+<Type>%Storage.Persistent</Type>
+}
 
-    /// Reference to professor teaching the course
-    Property Professor As Professor;
-
-    /// Relationship to enrollments (one-to-many)
-    Relationship Enrollments As Enrollment [ Cardinality = many, Inverse = Course ];
-
-    /// Add a prerequisite course
-    Method AddPrerequisite(prereqCourseID As %String) As %Boolean
-    {
-        If ..Prerequisites = "" {
-            Set ..Prerequisites = $ListBuild(prereqCourseID)
-        } Else {
-            Set ..Prerequisites = ..Prerequisites _ $ListBuild(prereqCourseID)
-        }
-        Set sc = ..%Save()
-        If $$$ISOK(sc) {
-            Return 1
-        } Else {
-            Return 0
-        }
-    }
-
-    /// Get number of enrolled students
-    Method GetEnrollmentCount() As %Integer
-    {
-        Return ..Enrollments.Count()
-    }
-
-    /// Add a tag to the course
-    Method AddTag(tag As %String) As %Boolean
-    {
-        Set key = ..Tags.Next()
-        Set ..Tags(key) = tag
-        Set sc = ..%Save()
-        If $$$ISOK(sc) {
-            Return 1
-        } Else {
-            Return 0
-        }
-    }
-
-    /// Get all prerequisites as a formatted string
-    Method GetPrerequisitesString() As %String
-    {
-        Set result = ""
-        For i = 1:1:$ListLength(..Prerequisites) {
-            If result '= "" Set result = result _ ", "
-            Set result = result _ $List(..Prerequisites, i)
-        }
-        Return result
-    }
-
-    /// Index for CourseID
-    Index CourseIDIndex On CourseID [ Unique ];
-
-    /// Index for Department
-    Index DepartmentIndex On Department;
-
-    /// Index for Professor
-    Index ProfessorIndex On Professor;
 }

@@ -1,31 +1,52 @@
-/// Abstract base class for all people in the university system
-Class Person [ Abstract ]
+Class University.Person Extends %Persistent [ Abstract ]
 {
-    /// Person's full name
-    Property Name As %String [ Required ];
 
-    /// Person's birth date
-    Property BirthDate As %Date;
+Property Name As %String;
 
-    /// Person's email address
-    Property Email As %String [ Required ];
+Property Phone As Phone;
 
-    /// Person's phone number
-    Property Phone As %String;
+Property EmailAddress As %String;
 
-    /// Calculate person's age based on birth date
-    Method GetAge() As %Integer
-    {
-        If ..BirthDate = "" Return ""
-        Set today = +$Horolog
-        Set birth = ..BirthDate
-        Set age = $Piece(today,",",1) - $Piece(birth,",",1)
-        Return age
-    }
+Property Avatar As %Stream.GlobalBinary;
 
-    /// Get full name (can be overridden in subclasses)
-    Method GetFullName() As %String
-    {
-        Return ..Name
-    }
+Property DisplayName As %String [ Calculated, SqlComputeCode = { Set {DisplayName} = {Name} _ " (" _ $Select({EmailAddress} '= "": {EmailAddress}, 1: "No Email") _ ")" }, SqlComputed ];
+
+Method DisplayNameGet() As %String
+{
+        If (..Name = "") {
+                Return "Unknown Person"
+        }
+        If (..EmailAddress '= "") {
+                Return ..Name _ " (" _ ..EmailAddress _ ")"
+        }
+        Return ..Name _ " (No Email)"
+}
+
+Storage Default
+{
+<Data name="PersonDefaultData">
+<Value name="1">
+<Value>%%CLASSNAME</Value>
+</Value>
+<Value name="2">
+<Value>Name</Value>
+</Value>
+<Value name="3">
+<Value>Phone</Value>
+</Value>
+<Value name="4">
+<Value>EmailAddress</Value>
+</Value>
+<Value name="5">
+<Value>Avatar</Value>
+</Value>
+</Data>
+<DataLocation>^University.PersonD</DataLocation>
+<DefaultData>PersonDefaultData</DefaultData>
+<IdLocation>^University.PersonD</IdLocation>
+<IndexLocation>^University.PersonI</IndexLocation>
+<StreamLocation>^University.PersonS</StreamLocation>
+<Type>%Storage.Persistent</Type>
+}
+
 }

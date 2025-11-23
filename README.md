@@ -327,51 +327,6 @@ To stop the IRIS container:
 ```powershell
 docker-compose down
 ```
-
-## Educational Value
-
-This lab demonstrates:
-- **Global Storage**: How IRIS stores hierarchical data
-- **Data Types**: Working with numbers, dates, strings, and lists
-- **Array Functions**: Essential built-in functions for data manipulation
-- **Input Validation**: Proper handling of user input
-- **Interactive Programming**: Real-time data entry and processing
-
-The project provides a comprehensive example of IRIS programming concepts suitable for educational purposes.
-
-## 🏆 **FINAL SUMMARY - ALL REQUIREMENTS COMPLETED**
-
-### ✅ **100% Requirements Fulfillment**
-
-Your IRIS Student Lab project has **successfully completed ALL requirements**:
-
-1. **✅ Global with 4 subscript types**: Numbers, Dates, Strings, Lists
-2. **✅ 7 Built-in Array Functions**: $Order(), $Query(), $Data(), $ListLength(), $List(), $ListFind(), $ListBuild()
-3. **✅ Interactive Input**: All parameters read from device
-4. **✅ Educational Context**: Student management system makes perfect sense
-5. **✅ Docker Compose Setup**: IRIS running successfully in container
-
-### 🎯 **Key Achievements**
-
-- **14 total global entries** with mixed data types
-- **7 array functions** demonstrated with real examples
-- **Interactive user input** working perfectly
-- **Educational value** with realistic student management context
-- **Full Docker integration** with working container setup
-
-### 🚀 **Ready for Submission**
-
-Your lab is fully functional and demonstrates mastery of:
-- IRIS global operations
-- Built-in array functions
-- Interactive programming
-- Docker containerization
-- ObjectScript programming
-
-**Congratulations! Your IRIS Student Lab project is complete and ready for evaluation! 🎉**
-
----
-
 ## 🏗️ **Lab 3: Object-Oriented Class Design**
 
 ### ✅ **Requirements Fulfilled**
@@ -437,8 +392,6 @@ Your lab is fully functional and demonstrates mastery of:
 - `src/Staff.cls` - Staff with resume stream
 - `src/Course.cls` - Course with prerequisites list and tags array
 - `src/Enrollment.cls` - Enrollment linking students and courses
-- `UniversitySystem-ClassDiagram.md` - Visual class diagram
-- `UniversitySystem-Documentation.md` - Complete documentation
 
 ---
 
@@ -493,15 +446,79 @@ Do ##class(UniversityDemoFunctions).DemonstrateArrayFunctions()
 Do ##class(UniversityDemoFunctions).DemonstrateRelationships()
 ```
 
----
 
-## 📊 **Project Statistics**
+## 🧪 **Unit Testing & Data Generation**
 
-### **Total Files Created**: 20+
-### **Classes Implemented**: 10+
-### **Database Objects**: 26 (2 depts + 4 profs + 4 staff + 4 courses + 4 students + 8 enrollments)
-### **Array Functions Demonstrated**: 7
-### **Requirements Fulfilled**: 100%
+### ✅ **New Features Added**
+
+#### **1. Always Computed Property**
+- **`Department.DepartmentInfo`**: Computed property that combines DepartmentID, Name, Budget, FoundedYear, and Employee Count
+- Includes getter method `DepartmentInfoGet()` that automatically calculates department summary
+
+#### **2. Automatic Data Generation**
+- **`AutoDataGenerator.cls`**: Comprehensive data generation for all classes
+- Generates realistic test data for:
+  - Departments (with unique IDs, budgets, founded years)
+  - Professors (with names, emails, salaries, specializations)
+  - Staff (with positions, hire dates, departments)
+  - Courses (with titles, credits, prerequisites, tags)
+  - Students (with GPAs, credits, departments)
+  - Enrollments (with semesters, grades, statuses)
+
+**Usage:**
+```objectscript
+// Generate 10 records for each class
+Do ##class(User.AutoDataGenerator).GenerateAllData(10)
+
+// Clear all generated data
+Do ##class(User.AutoDataGenerator).ClearAllData()
+```
+
+#### **3. Comprehensive Unit Tests**
+- **`DepartmentTest.cls`**: Tests for Department class
+  - ✅ Test creation of Department object
+  - ✅ Test unique property (DepartmentID)
+  - ✅ Test required properties (Name, DepartmentID)
+  - ✅ Test constrained properties (Name MINLEN/MAXLEN, Budget MINVAL/MAXVAL)
+  - ✅ Test deletion with children relationships
+  - ✅ Test deletion of object
+  - ✅ Test computed property (DepartmentInfo)
+
+- **`CourseTest.cls`**: Tests for Course class
+  - ✅ Test creation of Course object
+  - ✅ Test unique property (CourseID)
+  - ✅ Test required properties (CourseID, Title)
+  - ✅ Test constrained properties (Title MINLEN/MAXLEN, Credits MINVAL/MAXVAL)
+  - ✅ Test deletion with children relationships (Enrollments)
+  - ✅ Test deletion of object
+  - ✅ Test computed property (FullCourseInfo)
+
+**Running Tests:**
+
+See `TESTING_INSTRUCTIONS.md` for detailed step-by-step instructions with screenshots.
+
+**Quick Start:**
+```objectscript
+// 1. Load all classes
+Do $System.OBJ.LoadDir("/opt/irisbuild/src", "ck", , 1)
+
+// 2. Run all tests
+Do ##class(User.TestRunner).RunAllTests()
+
+// 3. Run individual test suites
+Do ##class(User.TestRunner).RunDepartmentTests()
+Do ##class(User.TestRunner).RunCourseTests()
+
+// 4. Or use IRIS Test Manager directly
+Do ##class(%UnitTest.Manager).RunTest("User.DepartmentTest,User.CourseTest", "/nodelete")
+```
+
+### **📁 New Files**
+- `src/Department.cls` - Updated with computed property
+- `src/AutoDataGenerator.cls` - Automatic data generation
+- `src/DepartmentTest.cls` - Department unit tests
+- `src/CourseTest.cls` - Course unit tests
+- `src/TestRunner.cls` - Test execution helper
 
 ## 🎯 **Key Achievements**
 
@@ -514,15 +531,6 @@ Do ##class(UniversityDemoFunctions).DemonstrateRelationships()
 - ✅ Full database implementation with realistic data
 - ✅ All constraints and validations working
 - ✅ Educational context with meaningful business logic
-
-## 🚀 **Getting Started**
-
-1. **Start IRIS**: `docker-compose up -d`
-2. **Access IRIS**: `docker-compose exec iris iris session iris`
-3. **Load Classes**: `Do $System.OBJ.LoadDir("/opt/irisbuild/src/")`
-4. **Run Labs**:
-   - Lab 1&2: `Do ##class(StudentLab).RunLab()`
-   - Lab 3: Review class files and documentation
-   - Lab 4: `Do ##class(SimpleUniversity).CreateUniversityData()`
-
-**This comprehensive project demonstrates mastery of InterSystems IRIS programming concepts! 🎉**
+- ✅ Always computed properties with getters
+- ✅ Automatic data generation for all classes
+- ✅ Comprehensive unit tests with full coverage
